@@ -31,6 +31,8 @@ import {
   RotateCcw,
   ArrowLeft,
   Menu,
+  X,
+  Package,
 } from "lucide-react"
 import {
   Dialog,
@@ -1370,37 +1372,101 @@ export default function InvoiceGenerator() {
                 </CardContent>
               </Card>
 
-              <Card className="border-0 shadow-sm">
-                <CardHeader className="pb-4">
-                  <CardTitle className="flex items-center justify-between text-lg text-black dark:text-white">
-                    Items
-                    <Button onClick={addItem} size="sm" className="h-9 px-3">
-                      <Plus className="h-4 w-4 mr-2" />
-                      Add
-                    </Button>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-6">
-                    {invoiceData.items.map((item, index) => (
-                      <div key={item.id} className="space-y-2 p-3 border rounded-lg">
-                        <div className="font-medium text-sm text-foreground">
-                          {item.description || "Item description"}
+              <CardHeader className="pb-4">
+                <CardTitle className="flex items-center justify-between text-lg text-black dark:text-white">
+                  Items
+                  <Button onClick={addItem} size="sm" className="h-9 px-3">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Item
+                  </Button>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {invoiceData.items.map((item, index) => (
+                    <div key={item.id} className="space-y-3 p-4 border rounded-lg bg-card">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium text-foreground">Item {index + 1}</span>
+                        <Button
+                          onClick={() => removeItem(item.id)}
+                          size="sm"
+                          variant="ghost"
+                          className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+
+                      <div className="space-y-3">
+                        <div>
+                          <Label htmlFor={`item-name-${item.id}`} className="text-sm font-medium text-foreground">
+                            Item Name
+                          </Label>
+                          <Input
+                            id={`item-name-${item.id}`}
+                            placeholder="Enter item name"
+                            value={item.description}
+                            onChange={(e) => updateItem(item.id, "description", e.target.value)}
+                            className="mt-1"
+                          />
                         </div>
-                        <div className="flex justify-between text-sm">
-                          <span className="text-foreground">
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <Label htmlFor={`item-quantity-${item.id}`} className="text-sm font-medium text-foreground">
+                              Quantity
+                            </Label>
+                            <Input
+                              id={`item-quantity-${item.id}`}
+                              type="number"
+                              min="1"
+                              placeholder="1"
+                              value={item.quantity}
+                              onChange={(e) => updateItem(item.id, "quantity", Number.parseInt(e.target.value) || 1)}
+                              className="mt-1"
+                            />
+                          </div>
+
+                          <div>
+                            <Label htmlFor={`item-rate-${item.id}`} className="text-sm font-medium text-foreground">
+                              Rate (₹)
+                            </Label>
+                            <Input
+                              id={`item-rate-${item.id}`}
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              placeholder="0.00"
+                              value={item.rate}
+                              onChange={(e) => updateItem(item.id, "rate", Number.parseFloat(e.target.value) || 0)}
+                              className="mt-1"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex justify-between items-center pt-2 border-t">
+                          <span className="text-sm text-muted-foreground">
                             {item.quantity} × ₹{item.rate.toFixed(2)}
                           </span>
-                          <span className="font-medium text-foreground">₹{item.amount.toFixed(2)}</span>
+                          <span className="font-semibold text-foreground">Amount: ₹{item.amount.toFixed(2)}</span>
                         </div>
                       </div>
-                    ))}
-                  </div>
-                  <Button onClick={calculateTotals} className="mt-6 w-full h-12 text-base" variant="secondary">
-                    Calculate Totals
-                  </Button>
-                </CardContent>
-              </Card>
+                    </div>
+                  ))}
+
+                  {invoiceData.items.length === 0 && (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <Package className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                      <p>No items added yet</p>
+                      <p className="text-sm">Click "Add Item" to get started</p>
+                    </div>
+                  )}
+                </div>
+
+                <Button onClick={calculateTotals} className="mt-6 w-full h-12 text-base" variant="secondary">
+                  Calculate Totals
+                </Button>
+              </CardContent>
 
               <Card className="border-0 shadow-sm">
                 <CardHeader className="pb-4">
